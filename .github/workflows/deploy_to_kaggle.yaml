@@ -49,7 +49,7 @@ jobs:
                   KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
               run: |
                   mkdir -p ~/.kaggle
-                  echo "{\"username\":\"${{env.KAGGLE_USERNAME}}\",\"key\":\"${{env.KAGGLE_KEY}}\"}" > ~/.kaggle/kaggle.json
+                  printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" $"KAGGLE_KEY" > ~/.kaggle/kaggle.json
                   chmod 600 ~/.kaggle/kaggle.json
 
             - name: Kernel Cluster Push
