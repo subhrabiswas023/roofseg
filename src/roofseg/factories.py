@@ -5,8 +5,7 @@ import kornia.augmentation as K
 import numpy as np
 import segmentation_models_pytorch as smp
 import torch
-from torch import nn
-from torch import optim
+from torch import nn, optim
 from torch.utils.data import DataLoader
 
 from roofseg.common.training import Phase
@@ -14,7 +13,7 @@ from roofseg.segmentation.attentions import (
     CoordinateAttention,
     EfficientChannelAttention,
 )
-from roofseg.segmentation.config import Config
+from roofseg.segmentation.config import Config, DeviceKind
 from roofseg.segmentation.data import PatchedDataset, TensorDataset
 from roofseg.segmentation.losses import CombinedLoss, L1Regularizer
 from roofseg.segmentation.tracking import LocalRestorer, LocalTracker, PathContext
@@ -60,7 +59,7 @@ def _build_loader(config: Config, phase: Phase) -> DataLoader[PairedTensor]:
         TensorDataset(patched_dataset),
         batch_size=config.training.batch_size,
         shuffle=phase == Phase.TRAIN,
-        pin_memory=(config.environment.device == "cuda"),
+        pin_memory=(config.environment.device == DeviceKind.CUDA),
     )
 
 

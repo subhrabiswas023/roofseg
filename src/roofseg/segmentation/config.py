@@ -1,13 +1,20 @@
 from dataclasses import dataclass
+from enum import StrEnum
 
 from roofseg.common.typing import Dataclass
+
+
+# devices
+class DeviceKind(StrEnum):
+    CPU = "cpu"
+    CUDA = "cuda"
 
 
 # Environment parameters
 @dataclass(frozen=True)
 class EnvironmentConfig:
     seed: int = 42
-    device: str = "cuda"
+    device: str = DeviceKind.CUDA
     input_dir: str = "kaggle/input"
 
 
