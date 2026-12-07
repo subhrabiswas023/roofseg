@@ -1,8 +1,9 @@
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
-from typing import Iterable, override
+from typing import override
 
 import torch
 

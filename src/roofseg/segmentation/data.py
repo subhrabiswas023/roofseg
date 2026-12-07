@@ -1,9 +1,9 @@
 """Module for loading and processing the dataset."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
-from typing import Sequence, override
+from typing import override
 
 import numpy as np
 import torch
