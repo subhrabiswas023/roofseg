@@ -58,7 +58,7 @@ def run_training_pipeline[C: Config](
         metric_tracker=tracker,
         metric_restorer=restorer,
         artifact_tracker=tracker,
-        transaction=tracker.prepare_transaction(),
+        transaction_factory=lambda: tracker.prepare_transaction(),
     )
 
 
