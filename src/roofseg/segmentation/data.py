@@ -10,11 +10,11 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
-from roofseg.common.data import get_indices, patchify
+from roofseg.common.data import SizedDataset, get_indices, patchify
 from roofseg.segmentation.typing import ImageArray, MaskArray, PairedArray, PairedTensor
 
 
-class PatchedDataset(Dataset[PairedArray]):
+class PatchedDataset(SizedDataset[PairedArray]):
     def __init__(
         self,
         image_paths: Sequence[Path],
@@ -35,6 +35,7 @@ class PatchedDataset(Dataset[PairedArray]):
         self.patches_per_image = self.patches_per_row * self.patches_per_col
         self.total_patches = self.patches_per_image * len(self.image_paths)
 
+    @override
     def __len__(self):
         return self.total_patches
 
@@ -72,9 +73,13 @@ class PatchedDataset(Dataset[PairedArray]):
         mask = np.array(mask, dtype=np.int64)
         return mask
 
-class TensorDataset(Dataset[PairedTensor]):
-    def __init__(self, dataset: Dataset[PairedArray]):
+class TensorDataset(SizedDataset[PairedTensor]):
+    def __init__(self, dataset: SizedDataset[PairedArray]):
         self.dataset = dataset
+        
+    @override
+    def __len__(self):
+        return len(self.dataset)
     
     @override
     def __getitem__(self, idx: int) -> PairedTensor:

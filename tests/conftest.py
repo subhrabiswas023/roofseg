@@ -3,8 +3,8 @@ import pytest
 import torch
 from PIL import Image
 from torch import nn, optim
-from torch.utils.data import Dataset
 
+from roofseg.common.data import SizedDataset
 from roofseg.factories import build_criterion, build_model, build_optimizer
 from roofseg.segmentation.config import Config, EnvironmentConfig, TrainingConfig
 from roofseg.segmentation.data import PatchedDataset
@@ -32,7 +32,7 @@ def mock_masks():
     return mask
 
 @pytest.fixture
-def mock_dataset(tmp_path) -> Dataset:
+def mock_dataset(tmp_path) -> SizedDataset:
     image_dir = tmp_path / "images"
     mask_dir = tmp_path / "masks"
 
