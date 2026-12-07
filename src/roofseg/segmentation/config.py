@@ -15,7 +15,7 @@ class DeviceKind(StrEnum):
 class EnvironmentConfig:
     seed: int = 42
     device: str = DeviceKind.CUDA
-    input_dir: str = "kaggle/input"
+    input_dir: str = "/kaggle/input"
 
 
 # Dataset parameters
