@@ -1,82 +1,88 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
-import torch
 from PIL import Image
-from torch import nn, optim
+from torch import nn
 
-from roofseg.common.data import SizedDataset
-from roofseg.factories import build_criterion, build_model, build_optimizer
+from roofseg.factories import build_model
 from roofseg.segmentation.config import Config, EnvironmentConfig, TrainingConfig
-from roofseg.segmentation.data import PatchedDataset
+from roofseg.segmentation.data import PatchedDataset, TensorDataset
+
+
+@pytest.fixture
+def sample_image_path(tmp_path, sample_image) -> Path:
+    path = tmp_path / "images"
+    path.mkdir(exist_ok=True, parents=True)
+    path = path / "sample.png"
+
+    Image.fromarray(sample_image, mode="RGB").save(path)
+
+    return path
+
+
+@pytest.fixture
+def sample_mask_path(tmp_path, sample_mask) -> Path:
+    path = tmp_path / "masks"
+    path.mkdir(exist_ok=True, parents=True)
+    path = path / "sample.png"
+
+    Image.fromarray(sample_mask, mode="L").save(path)
+
+    return path
+
 
 # Some data
 
-@pytest.fixture(scope="session")
-def random_images():
-    return torch.rand(2, 3, 256, 256)
 
 @pytest.fixture(scope="session")
-def random_masks():
-    return torch.randint(0, 2, (2, 256, 256))
+def sample_image():
+    # Distinct pixel values make crop and alignment errors observable.
+    image = np.zeros((64, 64, 3), dtype=np.uint8)
+    image[:, :, 0] = np.arange(64)[None, :] * 4
+    image[:, :, 1] = np.arange(64)[:, None] * 4
 
-@pytest.fixture(scope="session")
-def mock_images():
-    image = torch.zeros((1, 3, 2, 2), dtype=torch.float32)
-    image[:, :, 0, 0] = 1.0
     return image
 
+
 @pytest.fixture(scope="session")
-def mock_masks():
-    mask = torch.zeros((1, 2, 2), dtype=torch.int64)
-    mask[:, 0, 0] = 1
+def sample_mask():
+    # Rooftop region: rows [2, 6), columns [1, 5).
+    mask = np.zeros((64, 64), dtype=np.uint8)
+    mask[2:6, 1:5] = 255
+
     return mask
 
+
 @pytest.fixture
-def mock_dataset(tmp_path) -> SizedDataset:
-    image_dir = tmp_path / "images"
-    mask_dir = tmp_path / "masks"
+def patched_dataset(sample_image_path, sample_mask_path, sample_image):
+    h, w, _ = sample_image.shape
 
-    image_dir.mkdir()
-    mask_dir.mkdir()
-
-    image = np.zeros((1024, 1024, 3), dtype=np.uint8)
-    mask = np.zeros((1024, 1024), dtype=np.uint8)
-
-    Image.fromarray(image, mode="RGB").save(image_dir / "sample.jpg")
-    Image.fromarray(mask, mode="L").save(mask_dir / "sample.jpg")
-
-    dataset = PatchedDataset(
-        image_paths=[image_dir / "sample.jpg"],
-        get_mask_path_from_image_path=lambda p: mask_dir / p.name,
-        image_width=1024,
-        image_height=1024,
-        color_threshold=128,
-        patch_size=256,
+    return PatchedDataset(
+        image_paths=[sample_image_path],
+        get_mask_path_from_image_path=lambda _: sample_mask_path,
+        image_width=h,
+        image_height=w,
+        patch_size=32,
     )
-    return dataset
+
+
+@pytest.fixture
+def patched_tensor_dataset(patched_dataset):
+    return TensorDataset(patched_dataset)
+
 
 @pytest.fixture(scope="session")
 def mock_config() -> Config:
     return Config(
-       environment=EnvironmentConfig(
-           device="cpu"
-       ),
-       training=TrainingConfig(
-           batch_size=1,
-           num_epochs=1
-       )
+        environment=EnvironmentConfig(device="cpu"),
+        training=TrainingConfig(batch_size=2, num_epochs=1),
     )
-    
-@pytest.fixture(scope="session")
-def mock_criterion(mock_config) -> nn.Module:
-    return build_criterion(mock_config)
+
 
 # NOTE: Stale model and optimizer are used to save time because there is no test for the parameter values
-    
+
+
 @pytest.fixture(scope="session")
 def mock_model(mock_config) -> nn.Module:
     return build_model(mock_config)
-
-@pytest.fixture(scope="session")
-def mock_optimizer(mock_config, mock_model) -> optim.Optimizer:
-    return build_optimizer(mock_config, mock_model)

@@ -8,7 +8,6 @@ from typing import override
 import numpy as np
 import torch
 from PIL import Image
-from torch.utils.data import Dataset
 
 from roofseg.common.data import SizedDataset, get_indices, patchify
 from roofseg.segmentation.typing import ImageArray, MaskArray, PairedArray, PairedTensor

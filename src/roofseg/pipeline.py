@@ -5,6 +5,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from roofseg import factories
+from roofseg.common.data import SizedDataset
 from roofseg.common.training import train
 from roofseg.segmentation.config import Config
 from roofseg.segmentation.tracking import LocalRestorer, LocalTracker
@@ -17,8 +18,10 @@ def run_training_pipeline[C: Config](
     tracker_factory: Callable[[], LocalTracker] = factories.build_tracker,
     restorer_factory: Callable[[], LocalRestorer] = factories.build_restorer,
     environment_setter: Callable[[C], torch.device] = factories.setup_environment,
-    train_loader_factory: Callable[[C], DataLoader[PairedTensor]] = factories.build_train_loader,
-    val_loader_factory: Callable[[C], DataLoader[PairedTensor]] = factories.build_val_loader,
+    train_dataset_factory: Callable[[C], SizedDataset[PairedTensor]] = factories.build_train_dataset,
+    val_dataset_factory: Callable[[C], SizedDataset[PairedTensor]] = factories.build_val_dataset,
+    train_loader_factory: Callable[[C, SizedDataset[PairedTensor]], DataLoader[PairedTensor]] = factories.build_train_loader,
+    val_loader_factory: Callable[[C, SizedDataset[PairedTensor]], DataLoader[PairedTensor]] = factories.build_val_loader,
     train_transformer_factory: Callable[[C], nn.Module] = factories.build_train_transformer,
     val_transformer_factory: Callable[[C], nn.Module] = factories.build_val_transformer,
     model_factory: Callable[[C], nn.Module] = factories.build_model,
@@ -52,8 +55,8 @@ def run_training_pipeline[C: Config](
             optimizer=optimizer,
         ),
         device=device,
-        train_loader=train_loader_factory(config),
-        val_loader=val_loader_factory(config),
+        train_loader=train_loader_factory(config, train_dataset_factory(config)),
+        val_loader=val_loader_factory(config, val_dataset_factory(config)),
         num_epochs=config.training.num_epochs,
         metric_tracker=tracker,
         metric_restorer=restorer,

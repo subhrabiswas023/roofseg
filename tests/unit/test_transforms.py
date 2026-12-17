@@ -1,19 +1,23 @@
 import kornia.augmentation as K
 import torch
 
+from roofseg.segmentation.data import to_tensor
 from roofseg.segmentation.transforms import SyncedImageMaskTransform
 
 
 class TestSyncedImageMaskTransform:
-    def test_horizontal_flip(self, mock_images, mock_masks):
+    def test_horizontal_flip(self, sample_image, sample_mask):
+        image, mask = to_tensor((sample_image, sample_mask))
+        
+        image = image.unsqueeze(0)
+        mask = mask.unsqueeze(0)
+        
         transform = SyncedImageMaskTransform(K.RandomHorizontalFlip(p=1.0))
 
-        transformed_image, transformed_mask = transform((mock_images, mock_masks))
+        transformed_image, transformed_mask = transform((image, mask))
 
-        expected_image = torch.zeros((1, 3, 2, 2), dtype=torch.float32)
-        expected_image[:, :, 0, 1] = 1.0
-        expected_mask = torch.zeros((1, 2, 2), dtype=torch.int64)
-        expected_mask[:, 0, 1] = 1
+        expected_image = torch.flip(image, dims=[-1])
+        expected_mask = torch.flip(mask, dims=[-1])
 
-        assert torch.equal(transformed_image, expected_image)
-        assert torch.equal(transformed_mask, expected_mask)
+        torch.testing.assert_close(transformed_image, expected_image)
+        torch.testing.assert_close(transformed_mask, expected_mask)

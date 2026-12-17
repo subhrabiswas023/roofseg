@@ -8,6 +8,7 @@ import torch
 from torch import nn, optim
 from torch.utils.data import DataLoader
 
+from roofseg.common.data import SizedDataset
 from roofseg.common.training import Phase
 from roofseg.segmentation.attentions import (
     CoordinateAttention,
@@ -22,7 +23,7 @@ from roofseg.segmentation.transforms import (
     ScaleImage,
     SyncedImageMaskTransform,
 )
-from roofseg.segmentation.typing import PairedTensor
+from roofseg.segmentation.typing import PairedArray, PairedTensor
 
 
 def build_tracker():
@@ -40,23 +41,26 @@ def setup_environment(config: Config) -> torch.device:
     device = torch.device(config.environment.device)
     return device
 
-
-def _build_loader(config: Config, phase: Phase) -> DataLoader[PairedTensor]:
+def _build_dataset(config: Config, phase: Phase) -> SizedDataset[PairedTensor]:
     phase_path = Path(config.environment.input_dir) / config.dataset.root_dir / phase
     image_dir = phase_path / config.dataset.image_dir
     mask_dir = phase_path / config.dataset.mask_dir
 
-    patched_dataset = PatchedDataset(
+    return TensorDataset(PatchedDataset(
         image_paths=list(image_dir.iterdir()),
         get_mask_path_from_image_path=lambda p: mask_dir / p.name,
         image_width=config.dataset.image_width,
         image_height=config.dataset.image_height,
         color_threshold=config.dataset.color_threshold,
         patch_size=config.dataset.patch_size,
-    )
+    ))
     
+build_train_dataset = partial(_build_dataset, phase=Phase.TRAIN)
+build_val_dataset = partial(_build_dataset, phase=Phase.VAL)
+
+def _build_loader(config: Config, dataset: SizedDataset[PairedTensor], phase: Phase) -> DataLoader[PairedTensor]:    
     return DataLoader(
-        TensorDataset(patched_dataset),
+        dataset,
         batch_size=config.training.batch_size,
         shuffle=phase == Phase.TRAIN,
         pin_memory=(config.environment.device == DeviceKind.CUDA),
