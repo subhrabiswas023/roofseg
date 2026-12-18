@@ -41,7 +41,7 @@ def train[InputT: torch.Tensor, LabelT: torch.Tensor, MetricT: Dataclass](
     metric_tracker: MetricTracker[JsonDict],
     metric_restorer: MetricRestorer[JsonDict],
     artifact_tracker: ArtifactTracker[StateDict],
-    transaction_factory: Callable[[], Transaction],
+    persist_epoch: Callable[[], None],
 ):
     module = module.to(device)
 
@@ -49,8 +49,6 @@ def train[InputT: torch.Tensor, LabelT: torch.Tensor, MetricT: Dataclass](
     start_epoch = TrainMetrics.from_dict(last_metrics).epoch + 1 if last_metrics else 0
 
     for epoch in range(start_epoch, num_epochs):
-        transaction = transaction_factory()
-        
         for batch_idx, (inputs, labels) in enumerate(train_loader):
             metrics = module.train_step(inputs.to(device), labels.to(device))
 
@@ -78,5 +76,5 @@ def train[InputT: torch.Tensor, LabelT: torch.Tensor, MetricT: Dataclass](
         artifact_tracker.save_model(module.model_state_dict())
         artifact_tracker.save_optimizer(module.optimizer_state_dict())
         
-        transaction.stage().commit()
+        persist_epoch()
         

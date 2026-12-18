@@ -130,15 +130,14 @@ class LocalTracker(MetricTracker[JsonDict], ArtifactTracker[StateDict]):
         self._transactions.append(SaveArtifact(artifact, artifact_path))
 
     def prepare_transaction(self) -> Transaction:
-        metrics_buffer = self._metrics_buffer
-        transactions = self._transactions
-
-        self._metrics_buffer = []
-        self._transactions = []
-
-        return BatchedTransaction(
+        batched_transaction = BatchedTransaction(
             [
-                SaveMetrics(metrics_buffer, self.paths.metrics),
-                *transactions,
+                SaveMetrics(self._metrics_buffer, self.paths.metrics),
+                *self._transactions,
             ]
         )
+        
+        self._metrics_buffer = []
+        self._transactions = []
+        
+        return batched_transaction
