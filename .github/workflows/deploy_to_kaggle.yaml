@@ -39,7 +39,7 @@ jobs:
                   uv run --no-project --with stickytape stickytape ${{ env.SOURCE_ENTRY_PATH }} --add-python-path src/ --output-file ${{env.DEPLOYMENT_DIR}}/bundle.py
 
             - name: Put Kernel Metadata
-              run: uv run ${{env.METADATA_GENERATOR_PATH}}
+              run: python ${{env.METADATA_GENERATOR_PATH}}
 
             - name: Authenticate Kaggle Environment Profile
               env:
