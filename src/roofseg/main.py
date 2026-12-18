@@ -16,7 +16,7 @@ if IS_KAGGLE:
     print("Kaggle environment detected. Syncing the remote environment...")
 
     # Dependecies not in the Kaggle's docker image
-    extra_dependencies = ["segmentation-models-pytorch==0.3.3", "kornia==0.7.0"]
+    extra_dependencies = ["segmentation-models-pytorch==0.4", "kornia==0.7"]
 
     print("Installing requirements...")
     subprocess.check_call(
