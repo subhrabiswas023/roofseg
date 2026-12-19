@@ -52,4 +52,4 @@ jobs:
             - name: Kernel Cluster Push
               run: |
                   cd ${{env.DEPLOYMENT_DIR}}
-                  uv run --no-project --with kaggle kaggle kernels push
+                  uv run --no-project --with six --with kaggle kaggle kernels push
