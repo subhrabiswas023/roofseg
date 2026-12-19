@@ -31,7 +31,7 @@ jobs:
             - name: Setup UV Package Manager
               uses: astral-sh/setup-uv@v8.1.0
               with:
-                  enable-cache: true
+                  enable-cache: false
 
             - name: Bundle Source Code
               run: |
