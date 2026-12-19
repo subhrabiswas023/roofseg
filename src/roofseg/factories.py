@@ -23,7 +23,7 @@ from roofseg.segmentation.transforms import (
     ScaleImage,
     SyncedImageMaskTransform,
 )
-from roofseg.segmentation.typing import PairedArray, PairedTensor
+from roofseg.segmentation.typing import PairedTensor
 
 
 def build_tracker():
@@ -41,24 +41,39 @@ def setup_environment(config: Config) -> torch.device:
     device = torch.device(config.environment.device)
     return device
 
+
 def _build_dataset(config: Config, phase: Phase) -> SizedDataset[PairedTensor]:
-    phase_path = Path(config.environment.input_dir) / config.dataset.root_dir / phase
+    phase_dir = {
+        Phase.TRAIN: config.dataset.train_dir,
+        Phase.VAL: config.dataset.val_dir,
+    }[phase]
+    
+    phase_path = (
+        Path(config.environment.input_dir) / config.dataset.root_dir / phase_dir
+    )
+    
     image_dir = phase_path / config.dataset.image_dir
     mask_dir = phase_path / config.dataset.mask_dir
 
-    return TensorDataset(PatchedDataset(
-        image_paths=list(image_dir.iterdir()),
-        get_mask_path_from_image_path=lambda p: mask_dir / p.name,
-        image_width=config.dataset.image_width,
-        image_height=config.dataset.image_height,
-        color_threshold=config.dataset.color_threshold,
-        patch_size=config.dataset.patch_size,
-    ))
-    
+    return TensorDataset(
+        PatchedDataset(
+            image_paths=list(image_dir.iterdir()),
+            get_mask_path_from_image_path=lambda p: mask_dir / p.name,
+            image_width=config.dataset.image_width,
+            image_height=config.dataset.image_height,
+            color_threshold=config.dataset.color_threshold,
+            patch_size=config.dataset.patch_size,
+        )
+    )
+
+
 build_train_dataset = partial(_build_dataset, phase=Phase.TRAIN)
 build_val_dataset = partial(_build_dataset, phase=Phase.VAL)
 
-def _build_loader(config: Config, dataset: SizedDataset[PairedTensor], phase: Phase) -> DataLoader[PairedTensor]:    
+
+def _build_loader(
+    config: Config, dataset: SizedDataset[PairedTensor], phase: Phase
+) -> DataLoader[PairedTensor]:
     return DataLoader(
         dataset,
         batch_size=config.training.batch_size,
