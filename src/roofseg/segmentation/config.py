@@ -22,6 +22,8 @@ class EnvironmentConfig:
 @dataclass(frozen=True)
 class DatasetConfig:
     root_dir: str = "inria-rooftop-segmentation-dataset-1024x1024-png"
+    train_dir: str = "Arial_images_1024_1024"
+    val_dir: str = "Arial_validation_images"
     image_dir: str = "images"
     mask_dir: str = "masks"
 
