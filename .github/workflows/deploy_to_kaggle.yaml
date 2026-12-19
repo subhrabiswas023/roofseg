@@ -48,6 +48,35 @@ jobs:
                   mkdir -p ~/.kaggle
                   printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
                   chmod 600 ~/.kaggle/kaggle.json
+                  
+            - name: Diagnose Kaggle Environment
+              run: |
+                    uv run --no-project --with kaggle -- python -c "
+                    import sys
+                    from importlib.metadata import distribution, version, PackageNotFoundError
+
+                    print('Python:', sys.version)
+                    print('Executable:', sys.executable)
+                    print('Kaggle:', version('kaggle'))
+
+                    d = distribution('kaggle')
+                    print('Kaggle dependencies:', d.requires)
+
+                    try:
+                        print('six:', version('six'))
+                    except PackageNotFoundError:
+                        print('six: NOT INSTALLED')
+
+                    from kaggle.models.upload_file import UploadFile
+                    print('UploadFile import: successful')
+                    
+                    from importlib.metadata import distribution, version
+
+                    dateutil = distribution("python-dateutil")
+
+                    print("python-dateutil:", dateutil.version)
+                    print("python-dateutil dependencies:", dateutil.requires)
+                    "
 
             - name: Kernel Cluster Push
               run: |
