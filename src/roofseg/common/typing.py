@@ -1,4 +1,5 @@
 from dataclasses import asdict, dataclass, fields
+from typing import Self
 
 type JsonValue = (
     dict[str, JsonValue] | list[JsonValue] | int | float | str | bool | None
@@ -15,7 +16,7 @@ class Dataclass:
         return asdict(self)
 
     @classmethod
-    def from_dict[T: Dataclass](cls: type[T], data: JsonDict) -> T:
+    def from_dict(cls, data: JsonDict) -> Self:
         field_types = {f.name: f.type for f in fields(cls)}
 
         init_kwargs = {}
