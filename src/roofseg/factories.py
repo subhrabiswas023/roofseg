@@ -104,8 +104,8 @@ def build_train_transformer(config: Config) -> nn.Module:
         config,
         SyncedImageMaskTransform(
             spatial_transform=nn.Sequential(
-                K.RandomHorizontalFlip(p=config.transformation.horizontal_flip_prob),
-                K.RandomVerticalFlip(p=config.transformation.vertical_flip_prob),
+                K.RandomHorizontalFlip(p=config.transformation.horizontal_flip_probility),
+                K.RandomVerticalFlip(p=config.transformation.vertical_flip_probability),
             )
         ),
     )
