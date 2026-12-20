@@ -40,8 +40,8 @@ class DatasetConfig:
 class TransformationConfig:
     normalization_mean: tuple = (0.485, 0.456, 0.406)
     normalization_std: tuple = (0.229, 0.224, 0.225)
-    horizontal_flip_prob: float = 0.5
-    vertical_flip_prob: float = 0.5
+    horizontal_flip_probility: float = 0.5
+    vertical_flip_probability: float = 0.5
 
 
 # Model parameters
